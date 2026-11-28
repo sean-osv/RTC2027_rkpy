@@ -1,0 +1,80 @@
+from rocketpy import Environment,SolidMotor,Rocket,Flight
+
+# 建立環境物件並設定發射地點、時間與海拔
+env = Environment(
+    date=(2027, 7, 25, 15),    # 發射時間 (年, 月, 日, UTC 小時)
+    timezone="Asia/Taipei", # 當地時區
+    latitude=22.174839,        # 發射場緯度
+    longitude=120.892569,     # 發射場經度
+    elevation=1             # 海拔高度 (單位：公尺)
+)
+
+# 設定大氣模型（此處使用內建的標準大氣模型）
+env.set_atmospheric_model(type="standard_atmosphere")
+
+
+Pioneer10k_2027 = SolidMotor(
+  thrust_source="./Pioneer-10k_2027.csv",
+  dry_mass=6.3,
+  dry_inertia=(0.626, 0.626, 0.016),
+  nozzle_radius=22 / 1000,
+  throat_radius=11 / 1000,
+  grain_number=5,
+  grain_density=1702.443,
+  grain_outer_radius=47.5 / 1000,
+  grain_initial_inner_radius=18.25 / 1000,
+  grain_initial_height=175 / 1000,
+  grain_separation=0,
+  grains_center_of_mass_position=0.504,
+  center_of_dry_mass_position=0.490,
+  nozzle_position=0,
+  burn_time=7.675,  # 這裡改用動態計算出的實際時間
+  coordinate_system_orientation="nozzle_to_combustion_chamber",
+)
+
+RTC2027 = Rocket(
+    radius=148 / 2000,
+    mass=12.930,
+    inertia=(4.989, 4.989, 0.05),
+    power_off_drag="CDcsv_v1.csv",
+    power_on_drag="CDcsv_v1.csv",
+    center_of_mass_without_motor=0,
+    coordinate_system_orientation="tail_to_nose"
+)
+RTC2027.add_motor(Pioneer10k_2027, position=-1.283)
+
+# 加上配件
+RTC2027.add_nose(
+    length=0.4, kind="parabolic", position=1.14
+)
+RTC2027.add_trapezoidal_fins(
+    n=4,
+    root_chord=0.20,
+    tip_chord=0.07,
+    span=0.150,
+    position=-1.06,
+    cant_angle=0,
+)
+RTC2027.set_rail_buttons(
+    upper_button_position=-0.3,
+    lower_button_position=-1.23,
+    angular_position=135,
+)
+RTC2027.add_parachute(
+    name="Main",
+    cd_s=3.105,
+    trigger=300,
+    sampling_rate=105,
+    lag=1
+)
+RTC2027.add_parachute(
+    name="Drogue",
+    cd_s=0.42,
+    trigger="apogee",
+    sampling_rate=105,
+    lag=1
+)
+
+
+fixed_flight = Flight(rocket=RTC2027, environment=env, rail_length=4, inclination=85, heading=0)
+fixed_flight.all_info()
