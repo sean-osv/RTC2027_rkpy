@@ -33,31 +33,31 @@ Pioneer10k_2027 = SolidMotor(
 )
 
 RTC2027 = Rocket(
-    radius=148 / 2000,
-    mass=12.930,
-    inertia=(4.989, 4.989, 0.05),
-    power_off_drag="CDcsv_v1.csv",
-    power_on_drag="CDcsv_v1.csv",
-    center_of_mass_without_motor=0,
-    coordinate_system_orientation="tail_to_nose"
+    radius=147 / 2000,
+    mass=12.671,
+    inertia=(5.2457, 5.2457, 0.055),
+    power_off_drag="CDcsv_v2.csv",
+    power_on_drag="CDcsv_v2.csv",
+    center_of_mass_without_motor=1.25133,
+    coordinate_system_orientation="nose_to_tail"
 )
-RTC2027.add_motor(Pioneer10k_2027, position=-1.283)
+RTC2027.add_motor(Pioneer10k_2027, position=2.578)
 
 # 加上配件
 RTC2027.add_nose(
-    length=0.4, kind="parabolic", position=1.14
+    length=0.5, kind="parabolic", position=0
 )
 RTC2027.add_trapezoidal_fins(
     n=4,
     root_chord=0.20,
     tip_chord=0.07,
     span=0.150,
-    position=-1.06,
+    position=2.3,
     cant_angle=0,
 )
 RTC2027.set_rail_buttons(
-    upper_button_position=-0.3,
-    lower_button_position=-1.23,
+    upper_button_position=1.54,
+    lower_button_position=2.47,
     angular_position=135,
 )
 RTC2027.add_parachute(
@@ -75,6 +75,8 @@ RTC2027.add_parachute(
     lag=1
 )
 
+RTC2027.draw()
+RTC2027.plots.static_margin()
 
-fixed_flight = Flight(rocket=RTC2027, environment=env, rail_length=4, inclination=85, heading=0)
-fixed_flight.all_info()
+flight = Flight(rocket=RTC2027, environment=env, rail_length=4, inclination=85, heading=0)
+flight.all_info()
