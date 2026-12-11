@@ -75,8 +75,7 @@ RTC2027.add_parachute(
     lag=1
 )
 
-RTC2027.draw()
-RTC2027.plots.static_margin()
+
 
 flight = Flight(rocket=RTC2027, environment=env, rail_length=4, inclination=85, heading=0)
 flight.all_info()
